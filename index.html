@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>end of us?</title>
+    <title>end of us.</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
     <style>
@@ -52,8 +52,30 @@
             height: 100vh;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .top-spacer {
+            flex: 1;
+        }
+
+        .center-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
+        }
+
+        .bottom-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 3rem;
         }
 
         .title {
@@ -70,7 +92,6 @@
             color: rgba(255, 255, 255, 0.8);
             font-size: 1.2rem;
             text-align: center;
-            margin-bottom: 3rem;
             animation: fadeInUp 1.4s ease-out;
         }
 
@@ -130,6 +151,92 @@
 
         .liquid-glass-button:active {
             transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Sound toggle button */
+        .sound-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.18) 0%, 
+                rgba(255, 255, 255, 0.05) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: float 3s ease-in-out infinite, fadeInUp 1.8s ease-out;
+            color: white;
+        }
+
+        .sound-toggle:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 
+                0 15px 50px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.28) 0%, 
+                rgba(255, 255, 255, 0.1) 100%);
+        }
+
+        .sound-toggle svg {
+            width: 26px;
+            height: 26px;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle.muted svg {
+            opacity: 0.6;
+        }
+
+        .sound-toggle::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), transparent 60%);
+            pointer-events: none;
+        }
+
+        .sound-hint {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.15) 0%, 
+                rgba(255, 255, 255, 0.05) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            z-index: 10;
+            animation: fadeInUp 2s ease-out, pulseHint 2s ease-in-out infinite;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+        }
+
+        .sound-hint.hidden {
+            display: none;
+        }
+
+        @keyframes pulseHint {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
         }
 
         .floating-orb {
@@ -208,6 +315,13 @@
             }
         }
 
+        @keyframes ripple {
+            to {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
         .instagram-icon {
             display: inline-block;
             margin-right: 10px;
@@ -228,12 +342,23 @@
             .orb-1, .orb-2, .orb-3, .orb-4 {
                 display: none;
             }
+            .sound-toggle {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+            }
+            .sound-hint {
+                bottom: 80px;
+                right: 15px;
+                font-size: 0.75rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="video-background">
-        <video autoplay muted loop playsinline>
+        <video id="bgVideo" autoplay muted loop playsinline>
             <source src="https://files.catbox.moe/zkw3xp.mp4" type="video/mp4">
         </video>
     </div>
@@ -245,18 +370,71 @@
     <div class="floating-orb orb-3"></div>
     <div class="floating-orb orb-4"></div>
 
+    <div class="sound-hint" id="soundHint">click untuk aktifkan suara!</div>
+
+    <button class="sound-toggle muted" id="soundToggle" aria-label="Toggle sound">
+        <svg id="soundIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" fill="white" stroke="white" stroke-width="1" stroke-linejoin="round"/>
+            <path id="soundMuteLine" d="M23 9l-6 6M17 9l6 6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path id="soundWave1" d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="white" stroke-width="2" stroke-linecap="round" style="display:none"/>
+            <path id="soundWave2" d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="white" stroke-width="2" stroke-linecap="round" style="display:none"/>
+        </svg>
+    </button>
+
     <div class="content">
-        
-        <a href="https://instagram.com/myribcage_" target="_blank" class="liquid-glass-button">
-            <svg class="instagram-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="white"/>
-            </svg>
-            follow ig gueh
-        </a>
+        <div class="top-spacer"></div>
+
+
+        <div class="bottom-content">
+            <a href="https://instagram.com/myribcage_" target="_blank" class="liquid-glass-button">
+                <svg class="instagram-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="white"/>
+                </svg>
+                follow ig gueh
+            </a>
+        </div>
     </div>
 
     <script>
-        // Add parallax effect to orbs on mouse move
+        const bgVideo = document.getElementById('bgVideo');
+        const soundToggle = document.getElementById('soundToggle');
+        const soundHint = document.getElementById('soundHint');
+        const soundMuteLine = document.getElementById('soundMuteLine');
+        const soundWave1 = document.getElementById('soundWave1');
+        const soundWave2 = document.getElementById('soundWave2');
+
+        function updateSoundIcon() {
+            if (bgVideo.muted) {
+                soundToggle.classList.add('muted');
+                soundMuteLine.style.display = '';
+                soundWave1.style.display = 'none';
+                soundWave2.style.display = 'none';
+            } else {
+                soundToggle.classList.remove('muted');
+                soundMuteLine.style.display = 'none';
+                soundWave1.style.display = '';
+                soundWave2.style.display = '';
+            }
+        }
+
+        soundToggle.addEventListener('click', () => {
+            bgVideo.muted = !bgVideo.muted;
+            updateSoundIcon();
+            if (soundHint) soundHint.classList.add('hidden');
+        });
+
+        // Also allow clicking anywhere on page to unmute (browser autoplay policy friendly)
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.liquid-glass-button')) return; // ignore IG button
+            if (e.target.closest('.sound-toggle')) return; // already handled
+            if (bgVideo.muted) {
+                bgVideo.muted = false;
+                updateSoundIcon();
+                if (soundHint) soundHint.classList.add('hidden');
+            }
+        }, { once: true });
+
+        // Parallax orbs
         document.addEventListener('mousemove', (e) => {
             const orbs = document.querySelectorAll('.floating-orb');
             const mouseX = e.clientX / window.innerWidth;
@@ -270,7 +448,7 @@
             });
         });
 
-        // Add click effect to button
+        // Ripple effect on IG button
         const button = document.querySelector('.liquid-glass-button');
         button.addEventListener('click', function(e) {
             const ripple = document.createElement('span');
@@ -294,17 +472,7 @@
             setTimeout(() => ripple.remove(), 600);
         });
 
-        // Add ripple animation
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes ripple {
-                to {
-                    transform: scale(2);
-                    opacity: 0;
-                }
-            }
-        `;
-        document.head.appendChild(style);
+        updateSoundIcon();
     </script>
 </body>
 </html>
